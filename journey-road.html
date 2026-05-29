@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Hành Trình Của Tôi</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Rajdhani:wght@400;600;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  body{background:#07111f;color:#e2e8f0;font-family:'Rajdhani','Segoe UI',sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;align-items:center;}
+  #app{width:100%;max-width:480px;height:100vh;display:flex;flex-direction:column;position:relative;overflow:hidden;}
+  input,button,textarea{font-family:inherit;}
+  input[type=text],input[type=number],input[type=url]{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:8px 10px;color:#e2e8f0;font-size:.85rem;outline:none;width:100%;}
+  input[type=text]:focus,input[type=number]:focus,input[type=url]:focus{border-color:#f59e0b;}
+  ::-webkit-scrollbar{width:4px;}
+  ::-webkit-scrollbar-track{background:#07111f;}
+  ::-webkit-scrollbar-thumb{background:#1e293b;border-radius:2px;}
+
+  /* animations */
+  @keyframes bobble{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-7px)}}
+  @keyframes bobbleImg{0%,100%{transform:translateX(-50%) translateY(0) scale(1)}50%{transform:translateX(-50%) translateY(-7px) scale(1.05)}}
+  @keyframes slideDown{from{transform:translateY(-20px);opacity:0}to{transform:translateY(0);opacity:1}}
+  @keyframes pulse{0%,100%{opacity:.7}50%{opacity:1}}
+  @keyframes glow{0%,100%{box-shadow:0 0 10px #f59e0b40}50%{box-shadow:0 0 24px #f59e0b90}}
+  @keyframes fadeIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+
+  /* header */
+  .app-header{padding:12px 16px 8px;background:linear-gradient(180deg,#0c1a3a,#07111f);border-bottom:1px solid #1e293b;flex-shrink:0;}
+  .app-title{font-family:'Cinzel',serif;font-size:1rem;color:#f59e0b;letter-spacing:.05em;}
+
+  /* tab bar */
+  .tabbar{display:flex;border-bottom:1px solid #1e293b;background:#07111f;flex-shrink:0;}
+  .tabbar button{flex:1;padding:11px 0;background:none;border:none;color:#475569;cursor:pointer;font-size:.75rem;font-weight:600;letter-spacing:.05em;border-bottom:2px solid transparent;transition:all .2s;}
+  .tabbar button.active{color:#f59e0b;border-bottom:2px solid #f59e0b;}
+
+  /* notification */
+  .notif{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#1e3a5f;border:1px solid #3b82f6;border-radius:12px;padding:8px 18px;z-index:999;font-size:.85rem;color:#93c5fd;animation:slideDown .3s ease;box-shadow:0 4px 24px #3b82f640;white-space:nowrap;pointer-events:none;}
+
+  /* road view */
+  #road-view{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+  .road-header{padding:10px 16px;background:#07111f;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;}
+  .road-scroll{flex:1;overflow-y:auto;position:relative;}
+  .road-canvas{position:relative;width:100%;}
+
+  /* quests / settings scroll area */
+  .scroll-area{flex:1;overflow-y:auto;padding:14px 14px 80px;}
+
+  /* quest card */
+  .quest-card{background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:12px;margin-bottom:8px;transition:all .2s;}
+  .quest-card.done{background:#0f2d1e;border-color:#4ade8060;opacity:.75;}
+  .quest-pbar-track{height:5px;background:#1e293b;border-radius:4px;overflow:hidden;margin-top:6px;}
+  .quest-pbar-fill{height:100%;border-radius:4px;transition:width .4s;}
+
+  /* settings card */
+  .settings-card{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:14px;margin-bottom:14px;}
+  .settings-label{font-size:.65rem;color:#64748b;margin-bottom:8px;letter-spacing:.1em;display:block;}
+
+  /* btn styles */
+  .btn-primary{width:100%;padding:10px;background:linear-gradient(135deg,#1e3a5f,#1e4d8c);border:1px solid #3b82f6;border-radius:10px;color:#93c5fd;font-weight:700;cursor:pointer;font-size:.85rem;}
+  .btn-danger{background:#2d0f0f;border:1px solid #7f1d1d;border-radius:6px;padding:3px 7px;color:#f87171;cursor:pointer;font-size:.7rem;}
+  .btn-reset{background:#1e293b;border:1px solid #334155;border-radius:6px;padding:3px 7px;color:#64748b;cursor:pointer;font-size:.7rem;}
+  .btn-action{background:#1e3a5f;border:1px solid #3b82f6;border-radius:8px;padding:4px 10px;color:#93c5fd;cursor:pointer;font-size:.75rem;font-weight:600;}
+  .btn-purple{width:100%;padding:10px;background:linear-gradient(135deg,#3b1e5f,#5b21b6);border:1px solid #7c3aed;border-radius:10px;color:#c4b5fd;font-weight:700;cursor:pointer;font-size:.85rem;}
+
+  /* win overlay */
+  .win-overlay{position:fixed;inset:0;background:#00000099;display:flex;align-items:center;justify-content:center;z-index:998;}
+  .win-box{background:linear-gradient(135deg,#1e3a5f,#0f172a);border:2px solid #f59e0b;border-radius:24px;padding:32px 28px;text-align:center;box-shadow:0 0 80px #f59e0b60;max-width:300px;animation:fadeIn .4s ease;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="app-header">
+    <div class="app-title">🛤 HÀNH TRÌNH CỦA TÔI</div>
+  </div>
+  <div class="tabbar">
+    <button class="active" onclick="switchTab('road')" id="tab-road">🗺 Hành Trình</button>
+    <button onclick="switchTab('quests')" id="tab-quests">⚔ Nhiệm Vụ</button>
+    <button onclick="switchTab('settings')" id="tab-settings">⚙ Cài Đặt</button>
+  </div>
+  <div id="road-view"></div>
+  <div id="quests-view" style="display:none;flex:1;display:none;flex-direction:column;overflow:hidden;"></div>
+  <div id="settings-view" style="display:none;flex:1;flex-direction:column;overflow:hidden;"></div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let state = {
+  totalSteps: 50,
+  completedSteps: 0,
+  destination: 'Mục Tiêu Cuộc Đời',
+  characterImg: '',
+  quests: [
+    {id:'q1',name:'Đọc sách 30 phút',emoji:'📚',steps:1,progress:0,done:false},
+    {id:'q2',name:'Tập thể dục',emoji:'🏃',steps:2,progress:0,done:false},
+    {id:'q3',name:'Uống đủ 2L nước',emoji:'💧',steps:3,progress:0,done:false},
+  ],
+  titles: [
+    {id:'t1',name:'Người Mới Bắt Đầu',emoji:'🌱',requiredSteps:5,unlocked:false},
+    {id:'t2',name:'Lữ Hành Giả',emoji:'🎒',requiredSteps:15,unlocked:false},
+    {id:'t3',name:'Chinh Phục Đỉnh Cao',emoji:'🏆',requiredSteps:30,unlocked:false},
+  ],
+};
+
+function save(){localStorage.setItem('journeyroad_v2',JSON.stringify(state));}
+function load(){
+  try{
+    const d=localStorage.getItem('journeyroad_v2');
+    if(d) state=JSON.parse(d);
+  }catch(e){}
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function uid(){return Math.random().toString(36).slice(2,8);}
+let notifTimer=null;
+function showNotif(msg){
+  let el=document.getElementById('notif');
+  if(!el){el=document.createElement('div');el.id='notif';el.className='notif';document.body.appendChild(el);}
+  el.textContent=msg;el.style.display='block';
+  clearTimeout(notifTimer);
+  notifTimer=setTimeout(()=>{el.style.display='none';},3000);
+}
+
+function checkTitles(){
+  let newUnlock=false;
+  state.titles.forEach(t=>{
+    if(!t.unlocked && state.completedSteps>=t.requiredSteps){
+      t.unlocked=true; newUnlock=true;
+      showNotif(`${t.emoji} Danh hiệu mới: ${t.name}!`);
+    }
+  });
+  if(newUnlock) save();
+}
+
+// ── Tab switching ──────────────────────────────────────────────────────────
+let currentTab='road';
+function switchTab(tab){
+  ['road','quests','settings'].forEach(t=>{
+    document.getElementById(`${t}-view`).style.display='none';
+    document.getElementById(`tab-${t}`).classList.remove('active');
+  });
+  document.getElementById(`${tab}-view`).style.display='flex';
+  document.getElementById(`${tab}-view`).style.flexDirection='column';
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  currentTab=tab;
+  if(tab==='road') renderRoad();
+  else if(tab==='quests') renderQuests();
+  else renderSettings();
+}
+
+// ── Road View ─────────────────────────────────────────────────────────────
+const STEP_PX=80;
+function renderRoad(){
+  const v=document.getElementById('road-view');
+  const pct=state.totalSteps>0?Math.min((state.completedSteps/state.totalSteps)*100,100):0;
+  const unlockedTitles=state.titles.filter(t=>t.unlocked);
+
+  v.innerHTML=`
+    <div class="road-header">
+      <div>
+        <div style="font-size:.6rem;color:#64748b">TIẾN TRÌNH</div>
+        <div style="font-family:'Cinzel',serif;color:#f59e0b;font-size:1rem">${state.completedSteps} <span style="color:#475569">/ ${state.totalSteps}</span></div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:.6rem;color:#64748b">ĐÍCH ĐẾN</div>
+        <div style="font-size:.8rem;color:#e2e8f0;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${state.destination||'???'}</div>
+      </div>
+      <div style="text-align:right">
+        <div style="font-size:.6rem;color:#64748b">HOÀN THÀNH</div>
+        <div style="font-size:1rem;color:#4ade80;font-weight:700">${Math.round(pct)}%</div>
+      </div>
+    </div>
+    <div class="road-scroll" id="road-scroll">
+      <div class="road-canvas" id="road-canvas"></div>
+    </div>
+  `;
+
+  const roadHeight=state.totalSteps*STEP_PX+160;
+  const canvas=document.getElementById('road-canvas');
+  canvas.style.height=roadHeight+'px';
+
+  const milestones=[.2,.4,.6,.8].map(p=>Math.round(state.totalSteps*p));
+  const titleMarkers=state.titles.map(t=>({
+    ...t,
+    atStep:Math.round((t.requiredSteps/Math.max(...state.titles.map(x=>x.requiredSteps),1))*state.totalSteps)
+  }));
+
+  const charY=roadHeight-state.completedSteps*STEP_PX-70;
+
+  // Stars
+  let stars='';
+  for(let i=0;i<24;i++){
+    const x=5+Math.abs(Math.sin(i*37))*88;
+    const y=(i*4.1)%38;
+    const s=i%3===0?3:2;
+    const o=0.2+(i%4)*0.15;
+    stars+=`<div style="position:absolute;left:${x}%;top:${y}%;width:${s}px;height:${s}px;border-radius:50%;background:#fff;opacity:${o}"></div>`;
+  }
+
+  // Milestone rows
+  let msHtml='';
+  milestones.forEach((ms,i)=>{
+    const y=roadHeight-ms*STEP_PX-24;
+    const passed=state.completedSteps>=ms;
+    msHtml+=`<div style="position:absolute;top:${y}px;left:0;right:0;display:flex;align-items:center;z-index:4">
+      <div style="flex:1;height:1px;background:${passed?'#4ade8040':'#1e293b'};margin-right:4px"></div>
+      <div style="background:${passed?'#065f46':'#1e293b'};border:1px solid ${passed?'#4ade80':'#334155'};border-radius:8px;padding:2px 8px;font-size:.6rem;color:${passed?'#4ade80':'#475569'};white-space:nowrap">
+        ${passed?'✓':'●'} ${Math.round((ms/state.totalSteps)*100)}%
+      </div>
+      <div style="flex:1;height:1px;background:${passed?'#4ade8040':'#1e293b'};margin-left:4px"></div>
+    </div>`;
+  });
+
+  // Title markers
+  let titleHtml='';
+  titleMarkers.forEach(t=>{
+    const y=roadHeight-t.atStep*STEP_PX-22;
+    const reached=state.completedSteps>=t.atStep;
+    titleHtml+=`<div style="position:absolute;top:${y}px;left:6px;z-index:6">
+      <div style="background:${reached?'#1e3a2e':'#0f172a'};border:1px solid ${reached?'#4ade80':'#1e293b'};border-radius:8px;padding:3px 8px;font-size:.62rem;color:${reached?'#4ade80':'#475569'};display:flex;align-items:center;gap:4px;opacity:${reached?1:.45}">
+        ${t.emoji} ${t.name}
+      </div>
+    </div>`;
+  });
+
+  // Character
+  let charHtml='';
+  if(state.characterImg){
+    charHtml=`<div style="position:absolute;top:${charY}px;left:50%;transform:translateX(-50%);z-index:20;animation:bobbleImg 2s ease-in-out infinite;transition:top .8s cubic-bezier(.4,0,.2,1)">
+      <img src="${state.characterImg}" alt="char"
+        style="width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #f59e0b;box-shadow:0 0 16px #f59e0b80"
+        onerror="this.style.display='none';this.nextElementSibling.style.display='block'"
+      />
+      <div style="display:none;font-size:1.8rem;filter:drop-shadow(0 0 10px #f59e0b)">🧍</div>
+    </div>`;
+  } else {
+    charHtml=`<div style="position:absolute;top:${charY}px;left:50%;transform:translateX(-50%);z-index:20;text-align:center;animation:bobble 2s ease-in-out infinite;transition:top .8s cubic-bezier(.4,0,.2,1)">
+      <div style="font-size:1.8rem;filter:drop-shadow(0 0 10px #f59e0b)">🧍</div>
+    </div>`;
+  }
+
+  canvas.innerHTML=`
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,#0c1a3a 0%,#0a1628 40%,#071016 100%)"></div>
+    ${stars}
+    <!-- destination -->
+    <div style="position:absolute;top:16px;left:50%;transform:translateX(-50%);text-align:center;z-index:10">
+      <div style="background:linear-gradient(135deg,#1e3a5f,#1e293b);border:2px solid #f59e0b;border-radius:14px;padding:8px 18px;box-shadow:0 0 30px #f59e0b50">
+        <div style="font-size:1.5rem">🏁</div>
+        <div style="font-family:'Cinzel',serif;font-size:.7rem;color:#f59e0b;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${state.destination||'Đích Đến'}</div>
+      </div>
+    </div>
+    <!-- road track -->
+    <div style="position:absolute;left:50%;transform:translateX(-50%);top:80px;bottom:40px;width:52px">
+      <div style="position:absolute;inset:0;background:linear-gradient(180deg,#1e3a5f,#1e293b);border-radius:26px;box-shadow:0 0 20px #0003,inset 0 0 10px #00000080"></div>
+      <!-- dashes -->
+      ${Array.from({length:Math.floor(roadHeight/20)}).map((_,i)=>`<div style="position:absolute;left:50%;transform:translateX(-50%);top:${i*20+8}px;width:3px;height:10px;background:#f59e0b30;border-radius:2px"></div>`).join('')}
+      <!-- completed fill -->
+      <div style="position:absolute;bottom:0;left:0;right:0;height:${pct}%;background:linear-gradient(180deg,#065f46,#4ade8040);border-radius:26px;box-shadow:0 0 12px #4ade8060;transition:height .6s"></div>
+    </div>
+    ${msHtml}
+    ${titleHtml}
+    ${charHtml}
+    <!-- start -->
+    <div style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%)">
+      <div style="background:#1e293b;border:1px solid #334155;border-radius:8px;padding:4px 12px;font-size:.62rem;color:#64748b">🚩 Xuất Phát</div>
+    </div>
+  `;
+
+  // scroll to character
+  const scroll=document.getElementById('road-scroll');
+  if(scroll) scroll.scrollTop=charY-scroll.clientHeight/2+30;
+
+  // win check
+  if(state.completedSteps>=state.totalSteps && state.totalSteps>0) showWin();
+}
+
+// ── Quests View ────────────────────────────────────────────────────────────
+function renderQuests(){
+  const v=document.getElementById('quests-view');
+  const unlockedTitles=state.titles.filter(t=>t.unlocked);
+
+  let titleBadges='';
+  if(unlockedTitles.length){
+    titleBadges=`<div style="margin-bottom:14px">
+      <div class="settings-label">DANH HIỆU ĐÃ ĐẠT</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${unlockedTitles.map(t=>`<div style="background:#1e3a2e;border:1px solid #4ade80;border-radius:10px;padding:4px 10px;font-size:.75rem;color:#4ade80">${t.emoji} ${t.name}</div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  let questCards=state.quests.map(q=>{
+    const pct=Math.min((q.progress/q.steps)*100,100);
+    const fillColor=q.done?'#4ade80':'linear-gradient(90deg,#3b82f6,#60a5fa)';
+    return `<div class="quest-card ${q.done?'done':''}">
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-size:1.4rem">${q.emoji}</span>
+        <div style="flex:1">
+          <div style="font-size:.85rem;font-weight:600;color:#e2e8f0">${q.name}</div>
+          <div style="font-size:.62rem;color:#64748b">${q.progress}/${q.steps} bước · +${q.steps} bước đường</div>
+        </div>
+        <div style="display:flex;gap:4px">
+          ${!q.done?`<button class="btn-action" onclick="questAction('${q.id}')">+1</button>`:''}
+          ${q.done?`<button class="btn-reset" onclick="questReset('${q.id}')">↺</button>`:''}
+          <button class="btn-danger" onclick="questRemove('${q.id}')">✕</button>
+        </div>
+      </div>
+      <div class="quest-pbar-track">
+        <div class="quest-pbar-fill" style="width:${pct}%;background:${fillColor}"></div>
+      </div>
+    </div>`;
+  }).join('');
+
+  v.innerHTML=`<div class="scroll-area">
+    ${titleBadges}
+    <div class="settings-label">NHIỆM VỤ</div>
+    ${questCards||`<div style="text-align:center;color:#334155;font-size:.8rem;padding:20px">Chưa có nhiệm vụ. Thêm bên dưới!</div>`}
+    <!-- Add quest -->
+    <div class="settings-card" style="margin-top:14px">
+      <div class="settings-label">THÊM NHIỆM VỤ MỚI</div>
+      <div style="display:flex;gap:6px;margin-bottom:8px">
+        <input type="text" id="nq-emoji" value="🎯" style="width:46px;text-align:center;font-size:1.2rem;padding:7px 4px"/>
+        <input type="text" id="nq-name" placeholder="Tên nhiệm vụ..." style="flex:1"/>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+        <label style="font-size:.75rem;color:#64748b;white-space:nowrap">Số bước:</label>
+        <input type="number" id="nq-steps" value="1" min="1" max="50" style="width:64px"/>
+        <span style="font-size:.7rem;color:#475569">bước đường khi xong</span>
+      </div>
+      <button class="btn-primary" onclick="addQuest()">+ Thêm Nhiệm Vụ</button>
+    </div>
+  </div>`;
+}
+
+function questAction(id){
+  const q=state.quests.find(q=>q.id===id);
+  if(!q||q.done) return;
+  q.progress++;
+  if(q.progress>=q.steps){
+    const gained=q.steps-(q.progress-1);
+    state.completedSteps=Math.min(state.completedSteps+gained,state.totalSteps);
+    q.progress=q.steps; q.done=true;
+    showNotif(`✅ Hoàn thành: ${q.name}! +${q.steps} bước`);
+  } else {
+    state.completedSteps=Math.min(state.completedSteps+1,state.totalSteps);
+    showNotif(`+1 bước 🎉`);
+  }
+  checkTitles(); save(); renderQuests();
+}
+function questReset(id){
+  const q=state.quests.find(q=>q.id===id);
+  if(q){q.progress=0;q.done=false;save();renderQuests();}
+}
+function questRemove(id){
+  state.quests=state.quests.filter(q=>q.id!==id);
+  save(); renderQuests();
+}
+function addQuest(){
+  const name=document.getElementById('nq-name').value.trim();
+  if(!name) return;
+  state.quests.push({
+    id:uid(),
+    name,
+    emoji:document.getElementById('nq-emoji').value||'🎯',
+    steps:parseInt(document.getElementById('nq-steps').value)||1,
+    progress:0, done:false,
+  });
+  save(); renderQuests();
+}
+
+// ── Settings View ──────────────────────────────────────────────────────────
+function renderSettings(){
+  const v=document.getElementById('settings-view');
+  const pct=Math.round((state.completedSteps/Math.max(state.totalSteps,1))*100);
+
+  let titleList=state.titles.map(t=>`
+    <div style="display:flex;align-items:center;gap:8px;background:#1e293b;border-radius:10px;padding:8px 10px;margin-bottom:6px">
+      <span style="font-size:1.2rem">${t.emoji}</span>
+      <div style="flex:1">
+        <div style="font-size:.8rem;color:#e2e8f0">${t.name}</div>
+        <div style="font-size:.62rem;color:#64748b">Yêu cầu: ${t.requiredSteps} bước tích lũy</div>
+      </div>
+      <button class="btn-danger" onclick="titleRemove('${t.id}')">✕</button>
+    </div>`).join('');
+
+  v.innerHTML=`<div class="scroll-area">
+    <!-- Road settings -->
+    <div class="settings-card">
+      <div class="settings-label">CON ĐƯỜNG</div>
+      <label style="font-size:.75rem;color:#94a3b8;display:block;margin-bottom:4px">Đích đến</label>
+      <input type="text" id="s-dest" value="${state.destination}" placeholder="VD: Tốt nghiệp..." style="margin-bottom:10px" oninput="state.destination=this.value;save()"/>
+
+      <label style="font-size:.75rem;color:#94a3b8;display:block;margin-bottom:4px">Độ dài: <span style="color:#f59e0b" id="steps-label">${state.totalSteps} bước</span></label>
+      <input type="range" id="s-steps" min="10" max="200" value="${state.totalSteps}" style="width:100%;accent-color:#f59e0b;margin-bottom:4px"
+        oninput="document.getElementById('steps-label').textContent=this.value+' bước'"
+        onchange="state.totalSteps=parseInt(this.value);save();"/>
+      <div style="display:flex;justify-content:space-between;font-size:.62rem;color:#475569;margin-bottom:10px"><span>10</span><span>100</span><span>200</span></div>
+      <div style="padding:8px;background:#1e293b;border-radius:8px;font-size:.7rem;color:#64748b">
+        📍 Đã đi <span style="color:#4ade80">${state.completedSteps}</span> / ${state.totalSteps} bước (${pct}%)
+      </div>
+    </div>
+
+    <!-- Character image -->
+    <div class="settings-card">
+      <div class="settings-label">NHÂN VẬT</div>
+      <label style="font-size:.75rem;color:#94a3b8;display:block;margin-bottom:4px">URL ảnh nhân vật</label>
+      <input type="url" id="s-charimg" value="${state.characterImg}" placeholder="https://... (link ảnh trực tiếp)" style="margin-bottom:8px"/>
+      <button class="btn-primary" onclick="applyCharImg()" style="margin-bottom:8px">✓ Áp Dụng</button>
+      ${state.characterImg?`<div style="text-align:center;margin-top:6px">
+        <img src="${state.characterImg}" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2px solid #f59e0b;box-shadow:0 0 16px #f59e0b60" onerror="this.style.display='none'"/>
+        <div style="font-size:.65rem;color:#64748b;margin-top:4px">Preview</div>
+      </div>`:''}
+      <div style="font-size:.65rem;color:#475569;margin-top:6px;line-height:1.4">
+        💡 Mẹo: Upload ảnh lên <b style="color:#93c5fd">imgbb.com</b> hoặc <b style="color:#93c5fd">imgur.com</b> rồi dán link trực tiếp vào đây.
+      </div>
+    </div>
+
+    <!-- Titles -->
+    <div class="settings-card">
+      <div class="settings-label">DANH HIỆU</div>
+      ${titleList||`<div style="font-size:.8rem;color:#334155;text-align:center;padding:8px">Chưa có danh hiệu</div>`}
+      <div style="margin-top:10px">
+        <div style="display:flex;gap:6px;margin-bottom:6px">
+          <input type="text" id="nt-emoji" value="🏅" style="width:46px;text-align:center;font-size:1.2rem;padding:7px 4px"/>
+          <input type="text" id="nt-name" placeholder="Tên danh hiệu..."/>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+          <label style="font-size:.75rem;color:#64748b;white-space:nowrap">Yêu cầu:</label>
+          <input type="number" id="nt-req" value="10" min="1" style="width:64px"/>
+          <span style="font-size:.7rem;color:#475569">bước tích lũy</span>
+        </div>
+        <button class="btn-purple" onclick="addTitle()">+ Thêm Danh Hiệu</button>
+      </div>
+    </div>
+
+    <!-- Reset -->
+    <div style="text-align:center;padding-bottom:10px">
+      <button onclick="resetProgress()" style="background:#2d0f0f;border:1px solid #7f1d1d;border-radius:10px;padding:8px 20px;color:#f87171;cursor:pointer;font-size:.8rem">
+        🔄 Reset tiến trình
+      </button>
+    </div>
+  </div>`;
+}
+
+function applyCharImg(){
+  const val=document.getElementById('s-charimg').value.trim();
+  state.characterImg=val;
+  save(); renderSettings();
+  showNotif(val?'✅ Đã cập nhật nhân vật!':'Đã xóa ảnh nhân vật');
+}
+function titleRemove(id){state.titles=state.titles.filter(t=>t.id!==id);save();renderSettings();}
+function addTitle(){
+  const name=document.getElementById('nt-name').value.trim();
+  if(!name) return;
+  state.titles.push({
+    id:uid(),
+    name,
+    emoji:document.getElementById('nt-emoji').value||'🏅',
+    requiredSteps:parseInt(document.getElementById('nt-req').value)||10,
+    unlocked:false,
+  });
+  save(); renderSettings();
+}
+function resetProgress(){
+  if(!confirm('Reset toàn bộ tiến trình?')) return;
+  state.completedSteps=0;
+  state.quests.forEach(q=>{q.progress=0;q.done=false;});
+  state.titles.forEach(t=>{t.unlocked=false;});
+  save(); renderRoad(); switchTab('road');
+}
+
+// ── Win overlay ────────────────────────────────────────────────────────────
+function showWin(){
+  if(document.getElementById('win-overlay')) return;
+  const unlockedTitles=state.titles.filter(t=>t.unlocked);
+  const badges=unlockedTitles.map(t=>`<span style="background:#1e3a2e;border:1px solid #4ade80;border-radius:8px;padding:2px 8px;font-size:.75rem;color:#4ade80">${t.emoji} ${t.name}</span>`).join('');
+  const el=document.createElement('div');
+  el.id='win-overlay'; el.className='win-overlay';
+  el.innerHTML=`<div class="win-box">
+    <div style="font-size:3rem;margin-bottom:8px">🏁</div>
+    <div style="font-family:'Cinzel',serif;font-size:1.3rem;color:#f59e0b;margin-bottom:6px">ĐÍCH ĐẾN!</div>
+    <div style="font-size:.9rem;color:#93c5fd;margin-bottom:4px">${state.destination}</div>
+    <div style="font-size:.75rem;color:#64748b;margin-bottom:12px">Bạn đã hoàn thành ${state.completedSteps} bước!</div>
+    ${badges?`<div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-bottom:14px">${badges}</div>`:''}
+    <button onclick="newJourney()" style="padding:10px 28px;background:#f59e0b;border:none;border-radius:12px;color:#07111f;font-weight:700;cursor:pointer;font-size:.9rem">Hành Trình Mới</button>
+  </div>`;
+  document.body.appendChild(el);
+}
+function newJourney(){
+  const el=document.getElementById('win-overlay');
+  if(el) el.remove();
+  resetProgress();
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+load();
+switchTab('road');
+</script>
+</body>
+</html>
